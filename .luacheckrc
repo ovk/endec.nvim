@@ -1,5 +1,5 @@
 std = luajit
 
 globals = {
-   "vim"
+    "vim"
 }

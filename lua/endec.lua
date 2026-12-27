@@ -277,7 +277,7 @@ end
 
 --- Initialize the plugin and set initial configuration.
 ---
---- @param cfg table
+--- @param cfg table?
 M.setup = function(cfg)
     if vim.fn.has("nvim-0.10") == 0 then
         -- Base 64 module was added in v0.10
