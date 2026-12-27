@@ -7,14 +7,14 @@ describe("Base64", function()
 
         local encoded, err = b64.encode("")
         assert.is_nil(err)
-        assert.equals("", encoded)
+        assert.are.equal("", encoded)
 
-        assert.equals("Zg==", b64.encode("f"))
-        assert.equals("Zm8=", b64.encode("fo"))
-        assert.equals("Zm9v", b64.encode("foo"))
-        assert.equals("Zm9vYg==", b64.encode("foob"))
-        assert.equals("Zm9vYmE=", b64.encode("fooba"))
-        assert.equals("Zm9vYmFy", b64.encode("foobar"))
+        assert.are.equal("Zg==", b64.encode("f"))
+        assert.are.equal("Zm8=", b64.encode("fo"))
+        assert.are.equal("Zm9v", b64.encode("foo"))
+        assert.are.equal("Zm9vYg==", b64.encode("foob"))
+        assert.are.equal("Zm9vYmE=", b64.encode("fooba"))
+        assert.are.equal("Zm9vYmFy", b64.encode("foobar"))
     end)
 
     -- Decoding
@@ -24,14 +24,14 @@ describe("Base64", function()
 
         local plain, err = b64.decode("")
         assert.is_nil(err)
-        assert.equals("", plain)
+        assert.are.equal("", plain)
 
-        assert.equals("f", b64.decode("Zg=="))
-        assert.equals("fo", b64.decode("Zm8="))
-        assert.equals("foo", b64.decode("Zm9v"))
-        assert.equals("foob", b64.decode("Zm9vYg=="))
-        assert.equals("fooba", b64.decode("Zm9vYmE="))
-        assert.equals("foobar", b64.decode("Zm9vYmFy"))
+        assert.are.equal("f", b64.decode("Zg=="))
+        assert.are.equal("fo", b64.decode("Zm8="))
+        assert.are.equal("foo", b64.decode("Zm9v"))
+        assert.are.equal("foob", b64.decode("Zm9vYg=="))
+        assert.are.equal("fooba", b64.decode("Zm9vYmE="))
+        assert.are.equal("foobar", b64.decode("Zm9vYmFy"))
     end)
 
     -- Errors
@@ -39,12 +39,12 @@ describe("Base64", function()
         local b64 = require("endec.base64")
 
         local plain, err = b64.decode("@")
-        assert.equals("Invalid input", err)
-        assert.equals("", plain)
+        assert.are.equal("Invalid input", err)
+        assert.are.equal("", plain)
 
         plain, err = b64.decode("Zm8")
-        assert.equals("Invalid input", err)
-        assert.equals("", plain)
+        assert.are.equal("Invalid input", err)
+        assert.are.equal("", plain)
     end)
 end)
 
@@ -56,9 +56,9 @@ describe("Base64URL", function()
 
         local encoded, err = b64.encode_url_safe("<????>fo")
         assert.is_nil(err)
-        assert.equals("PD8_Pz8-Zm8", encoded)
+        assert.are.equal("PD8_Pz8-Zm8", encoded)
 
-        assert.equals("PD8_Pz8-Zm9vYg", b64.encode_url_safe("<????>foob"))
+        assert.are.equal("PD8_Pz8-Zm9vYg", b64.encode_url_safe("<????>foob"))
     end)
 
     -- Decoding
@@ -67,9 +67,9 @@ describe("Base64URL", function()
 
         local plain, err = b64.decode_url_safe("PD8_Pz8-Zm8")
         assert.is_nil(err)
-        assert.equals("<????>fo", plain)
+        assert.are.equal("<????>fo", plain)
 
-        assert.equals("<????>foob", b64.decode_url_safe("PD8_Pz8-Zm9vYg"))
+        assert.are.equal("<????>foob", b64.decode_url_safe("PD8_Pz8-Zm9vYg"))
     end)
 
     -- Errors
@@ -77,12 +77,12 @@ describe("Base64URL", function()
         local b64 = require("endec.base64")
 
         local plain, err = b64.decode_url_safe("@")
-        assert.equals("Invalid input", err)
-        assert.equals("", plain)
+        assert.are.equal("Invalid input", err)
+        assert.are.equal("", plain)
 
         plain, err = b64.decode_url_safe("Zm8==")
-        assert.equals("Invalid input", err)
-        assert.equals("", plain)
+        assert.are.equal("Invalid input", err)
+        assert.are.equal("", plain)
     end)
 end)
 
@@ -94,10 +94,10 @@ describe("URL", function()
 
         local encoded, err = url.encode("")
         assert.is_nil(err)
-        assert.equals("", encoded)
+        assert.are.equal("", encoded)
 
-        assert.equals("foobar-._~", url.encode("foobar-._~"))
-        assert.equals("foo%3Dbar%2F%20%40%25", url.encode("foo=bar/ @%"))
+        assert.are.equal("foobar-._~", url.encode("foobar-._~"))
+        assert.are.equal("foo%3Dbar%2F%20%40%25", url.encode("foo=bar/ @%"))
     end)
 
     -- Decoding
@@ -106,10 +106,10 @@ describe("URL", function()
 
         local plain, err = url.decode("")
         assert.is_nil(err)
-        assert.equals("", plain)
+        assert.are.equal("", plain)
 
-        assert.equals("foobar-._~", url.decode("foobar-._~"))
-        assert.equals("foo=bar/ @%", url.decode("foo%3Dbar%2F%20%40%25"))
-        assert.equals("technically_invalid%X_%_C21", url.decode("technically_invalid%X_%_%4321"))
+        assert.are.equal("foobar-._~", url.decode("foobar-._~"))
+        assert.are.equal("foo=bar/ @%", url.decode("foo%3Dbar%2F%20%40%25"))
+        assert.are.equal("technically_invalid%X_%_C21", url.decode("technically_invalid%X_%_%4321"))
     end)
 end)
