@@ -122,8 +122,14 @@ end
 
 --- Apply configuration.
 ---
---- @param cfg table
+--- @param cfg table?
 M.setup = function(cfg)
+    if cfg == nil then
+        cfg = {}
+    elseif type(cfg) ~= "table" then
+        error("endec.nvim: setup() expects a table, got " .. type(cfg))
+    end
+
     check_unknown_keys(cfg)
 
     if cfg.keymaps ~= nil and cfg.keymaps.defaults == false then
