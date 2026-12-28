@@ -82,19 +82,45 @@ describe("Plugin setup", function()
         assert.are.equal("gX", config.keymaps.encode_base64_inplace)
         assert.are.equal("gyb", config.keymaps.decode_base64_inplace)
         assert.are.equal("Encode Base64", map_desc("gX", "n"))
-        assert.are.equal("Encode Base64", map_desc("gX", "x"))
+        assert.is_nil(map_desc("gX", "x"))
         assert.is_nil(map_desc("gB", "n"))
+        assert.are.equal("Encode Base64", map_desc("gB", "x"))
     end)
 
-    it("disables mapping when set to empty string", function()
+    it("supports independent visual mapping configuration", function()
+        require("endec").setup({
+            keymaps = { vdecode_base64_inplace = "gX" },
+        })
+
+        assert.are.equal("gX", require("endec.config").keymaps.vdecode_base64_inplace)
+        assert.are.equal("Decode Base64", map_desc("gyb", "n"))
+        assert.is_nil(map_desc("gyb", "x"))
+        assert.are.equal("Decode Base64", map_desc("gX", "x"))
+        assert.is_nil(map_desc("gX", "n"))
+    end)
+
+    it("disables normal mapping when set to empty string", function()
         require("endec").setup({
             keymaps = { decode_base64_inplace = "" },
         })
 
         assert.are.equal("", require("endec.config").keymaps.decode_base64_inplace)
         assert.is_nil(map_desc("gyb", "n"))
+        assert.are.equal("Decode Base64", map_desc("gyb", "x"))
+        assert.are.equal("Decode Base64 (popup)", map_desc("gb", "n"))
+        assert.are.equal("Decode Base64 (popup)", map_desc("gb", "x"))
+    end)
+
+    it("disables visual mapping when set to empty string", function()
+        require("endec").setup({
+            keymaps = { vdecode_base64_inplace = "" },
+        })
+
+        assert.are.equal("", require("endec.config").keymaps.vdecode_base64_inplace)
+        assert.are.equal("Decode Base64", map_desc("gyb", "n"))
         assert.is_nil(map_desc("gyb", "x"))
         assert.are.equal("Decode Base64 (popup)", map_desc("gb", "n"))
+        assert.are.equal("Decode Base64 (popup)", map_desc("gb", "x"))
     end)
 
     it("disables all default mappings when defaults is false", function()
@@ -110,5 +136,6 @@ describe("Plugin setup", function()
         assert.is_nil(map_desc("gyb", "n"))
         assert.is_nil(map_desc("gb", "x"))
         assert.are.equal("Encode Base64", map_desc("gX", "n"))
+        assert.is_nil(map_desc("gX", "x"))
     end)
 end)
