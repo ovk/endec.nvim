@@ -29,6 +29,14 @@ describe("Normal mode", function()
         assert_content({ "Foo", "Hello World!", "Baz" })
     end)
 
+    it("decodes an empty line in-place", function()
+        set_content({ "" })
+        set_cursor({ 1, 1 })
+        vim.cmd("normal gyb$")
+
+        assert_content({ "" })
+    end)
+
     it("decodes a paragraph in-place", function()
         set_content({ "Foo", "", "SGVsb", "G8gV29", "ybGQh", "", "Baz" })
         set_cursor({ 4, 3 })
@@ -51,6 +59,14 @@ describe("Normal mode", function()
         vim.cmd("normal gB$")
 
         assert_content({ "Foo", "SGVsbG8gV29ybGQh", "Baz" })
+    end)
+
+    it("encodes an empty line in-place", function()
+        set_content({ "" })
+        set_cursor({ 1, 1 })
+        vim.cmd("normal gB$")
+
+        assert_content({ "" })
     end)
 
     it("encodes a paragraph in-place", function()
