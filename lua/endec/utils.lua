@@ -100,7 +100,9 @@ M.get_mark = function(mark)
     if pos[1] == 0 then
         return nil
     end
-    return { pos[1], pos[2] + 1 }
+    local row = pos[1]
+    local col = math.min(pos[2] + 1, M.last_char_idx(row))
+    return { row, col }
 end
 
 --- Get index of the last character (1-based) in a line (specified by 1-based index).
