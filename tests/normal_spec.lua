@@ -76,4 +76,20 @@ describe("Normal mode", function()
 
         assert_content({ "Foo", "", "SGVsbG8", "KV29ybG", "QKIQ==", "", "Baz" })
     end)
+
+    it("decodes percent-encoded whitespace as URL", function()
+        set_content({ "Foo", "hello%20world", "Baz" })
+        set_cursor({ 2, 1 })
+        vim.cmd("normal gyl$")
+
+        assert_content({ "Foo", "hello world", "Baz" })
+    end)
+
+    it("preserves literal whitespace when decoding URL in-place", function()
+        set_content({ "Foo", "hello world", "Baz" })
+        set_cursor({ 2, 1 })
+        vim.cmd("normal gyl$")
+
+        assert_content({ "Foo", "hello world", "Baz" })
+    end)
 end)
