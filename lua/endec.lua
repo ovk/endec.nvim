@@ -7,17 +7,39 @@ local url = require("endec.url")
 
 local M = {}
 
+--- Remove whitespace used for wrapping encoded text.
+---
+--- @param text string
+--- @return string
+local function strip_whitespace(text)
+    return (text:gsub("%s+", ""))
+end
+
 --- Lookup table for all known encodings.
 local encodings = {
-    base64 = { title = "Base64", encode = base64.encode, decode = base64.decode },
-    base64url = { title = "Base64URL", encode = base64.encode_url_safe, decode = base64.decode_url_safe },
-    url = { title = "URL", encode = url.encode, decode = url.decode },
+    base64 = {
+        title = "Base64",
+        encode = base64.encode,
+        decode = base64.decode,
+        pre_decode = strip_whitespace,
+    },
+    base64url = {
+        title = "Base64URL",
+        encode = base64.encode_url_safe,
+        decode = base64.decode_url_safe,
+        pre_decode = strip_whitespace,
+    },
+    url = {
+        title = "URL",
+        encode = url.encode,
+        decode = url.decode,
+    },
 }
 
 --- Get object for specific encoding by name.
 ---
 --- @param encoding string
---- @return { title: string, encode: function, decode: function } | nil
+--- @return { title: string, encode: function, decode: function, pre_decode: (fun(text: string): string)? } | nil
 local function get_encoding(encoding)
     if encoding == nil then
         vim.notify("valid encoding must be provided", vim.log.levels.ERROR)
@@ -47,8 +69,12 @@ local function decode_range(from, to, lines, encoding, show_popup)
         return
     end
 
-    -- Clean up and decode text
-    local plain, err = enc.decode(string.gsub(table.concat(lines), "%s+", ""))
+    -- Normalize and decode text
+    local text = table.concat(lines)
+    if enc.pre_decode ~= nil then
+        text = enc.pre_decode(text)
+    end
+    local plain, err = enc.decode(text)
     if err ~= nil then
         vim.notify("failed to decode selection using " .. encoding .. " encoding: " .. err, vim.log.levels.ERROR)
         return
