@@ -16,6 +16,9 @@ Supports Base64, Base64URL and URL-encoding (percent-encoding).
 - Perform encoding/decoding in-place or view decoded text in a popup window.
     - Editing the decoded text in the popup, and writing back automatically re-encodes it.
 
+Note about URL-safe variant of Base64: encoding omits `=` padding, and decoding accepts padded and unpadded input.
+Input with invalid padding is rejected.
+
 ## Requirements
 
 This plugin requires **Neovim v0.10** or newer (leveraging built-in Base64 support).
