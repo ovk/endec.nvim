@@ -36,6 +36,22 @@ local encodings = {
     },
 }
 
+--- Replace text in a buffer range, notifying instead of throwing on failure.
+---
+--- @param bufnr integer
+--- @param from integer[]
+--- @param to integer[]
+--- @param lines string[]
+--- @return boolean
+local function replace_range(bufnr, from, to, lines)
+    local ok, err = pcall(vim.api.nvim_buf_set_text, bufnr, from[1] - 1, from[2] - 1, to[1] - 1, to[2], lines)
+    if not ok then
+        vim.notify("failed to modify buffer: " .. tostring(err), vim.log.levels.ERROR)
+        return false
+    end
+    return true
+end
+
 --- Get object for specific encoding by name.
 ---
 --- @param encoding string
@@ -100,7 +116,7 @@ local function decode_range(from, to, lines, encoding, show_popup)
                     "failed to encode selection using " .. encoding .. " encoding: " .. eerr,
                     vim.log.levels.ERROR
                 )
-                return
+                return false
             end
 
             -- Wrap encoded text so that it takes same number of lines as before.
@@ -109,11 +125,11 @@ local function decode_range(from, to, lines, encoding, show_popup)
             local wrapped_text = utils.wrap(encoded, to[1] - from[1] + 1)
 
             -- Write re-encoded text back to the original buffer
-            vim.api.nvim_buf_set_text(bufnr, from[1] - 1, from[2] - 1, to[1] - 1, to[2], wrapped_text)
+            return replace_range(bufnr, from, to, wrapped_text)
         end)
     else
         -- Write decoded text back to the original buffer
-        vim.api.nvim_buf_set_text(0, from[1] - 1, from[2] - 1, to[1] - 1, to[2], utils.split_lines(plain))
+        replace_range(0, from, to, utils.split_lines(plain))
     end
 end
 
@@ -142,7 +158,7 @@ local function encode_range(from, to, lines, encoding)
     local wrapped_text = utils.wrap(encoded, to[1] - from[1] + 1)
 
     -- Write re-encoded text back to the original buffer
-    vim.api.nvim_buf_set_text(0, from[1] - 1, from[2] - 1, to[1] - 1, to[2], wrapped_text)
+    replace_range(0, from, to, wrapped_text)
 end
 
 --- Internal function to serve as an 'operatorfunc'.

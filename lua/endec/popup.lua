@@ -28,12 +28,13 @@ end
 
 --- Create popup window with content.
 --- Callback function will be executed on writing to the popup window buffer
---- (with current popup content passed to it).
+--- (with current popup content passed to it). Returning false from the callback
+--- leaves the popup buffer marked as modified.
 ---
 --- @param title string
 --- @param position number[]
 --- @param lines string[]
---- @param clbk function
+--- @param clbk fun(lines: string[]): boolean?
 M.create = function(title, position, lines, clbk)
     -- Create a setup scratch buffer for the popup window
     local bufnr = vim.api.nvim_create_buf(false, true)
@@ -93,12 +94,12 @@ M.create = function(title, position, lines, clbk)
     -- Set auto command to intercept buffer write
     vim.api.nvim_create_autocmd({ "BufWriteCmd" }, {
         buffer = bufnr,
-        callback = function()
-            local content = vim.api.nvim_buf_get_lines(0, 0, -1, false)
+        callback = function(args)
+            local content = vim.api.nvim_buf_get_lines(args.buf, 0, -1, false)
 
-            clbk(content)
-
-            vim.api.nvim_set_option_value("modified", false, { buf = 0 })
+            if clbk(content) ~= false then
+                vim.api.nvim_set_option_value("modified", false, { buf = args.buf })
+            end
         end,
     })
 

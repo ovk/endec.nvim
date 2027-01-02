@@ -1,11 +1,31 @@
 local set_content = function(lines)
     vim.api.nvim_buf_set_lines(0, 0, -1, false, lines)
 end
+
 local assert_content = function(lines)
     assert.are.same(lines, vim.api.nvim_buf_get_lines(0, 0, -1, false))
 end
+
 local set_cursor = function(pos)
     vim.api.nvim_win_set_cursor(0, { pos[1], pos[2] - 1 })
+end
+
+local capture_notifications = function(fn)
+    local notifications = {}
+    local notify = vim.notify
+
+    vim.notify = function(msg, level)
+        table.insert(notifications, { msg = msg, level = level })
+    end
+
+    local ok, err = pcall(fn)
+    vim.notify = notify
+
+    if not ok then
+        error(err)
+    end
+
+    return notifications
 end
 
 describe("Normal mode", function()
@@ -91,5 +111,37 @@ describe("Normal mode", function()
         vim.cmd("normal gyl$")
 
         assert_content({ "Foo", "hello world", "Baz" })
+    end)
+
+    it("handles error when encoding in a non-modifiable buffer", function()
+        set_content({ "Bar" })
+        set_cursor({ 1, 1 })
+        vim.bo.modifiable = false
+
+        local notifications = capture_notifications(function()
+            vim.cmd("normal gBaw")
+        end)
+
+        assert.are.equal(1, #notifications)
+        assert.are.equal(vim.log.levels.ERROR, notifications[1].level)
+        assert.is_truthy(notifications[1].msg:find("not 'modifiable'", 1, true))
+
+        assert_content({ "Bar" })
+    end)
+
+    it("handles error when decoding in a non-modifiable buffer", function()
+        set_content({ "QmFy" })
+        set_cursor({ 1, 1 })
+        vim.bo.modifiable = false
+
+        local notifications = capture_notifications(function()
+            vim.cmd("normal gybaw")
+        end)
+
+        assert.are.equal(1, #notifications)
+        assert.are.equal(vim.log.levels.ERROR, notifications[1].level)
+        assert.is_truthy(notifications[1].msg:find("not 'modifiable'", 1, true))
+
+        assert_content({ "QmFy" })
     end)
 end)
